@@ -10,8 +10,9 @@ Bazı internet servis sağlayıcıları (ISS), belirli alan adlarına erişimi D
 
 1. Bilgisayarınızda yalnızca yerel ağ arayüzünde (`127.0.0.1`, otomatik seçilen boş bir portta) çalışan bir HTTP/HTTPS proxy başlatır.
 2. Yalnızca tanımlı alan adlarına (`discord.com`, `discordapp.com`, `discordapp.net`, `discord.gg`, `discord.media`, `discordcdn.com`, `discordstatus.com`, `dis.gd`) giden bağlantılarda:
-   - Alan adı çözümlemesini ISS DNS'i yerine **Cloudflare DoH (`1.1.1.1`)** üzerinden şifreli olarak yapar.
-   - İlk TLS el sıkışma paketini (ClientHello) standart TLS protokolüne uygun biçimde iki küçük TLS kaydına böler (**TLS Record Split**).
+   - Alan adı çözümlemesini ISS DNS'i yerine **Cloudflare DoH (`1.1.1.1` / yedek `1.0.0.1`)** üzerinden şifreli olarak yapar.
+   - İlk TLS el sıkışma paketini (ClientHello) standart TLS protokolüne uygun biçimde başlık ve **SNI alan adının ortasından** birden fazla küçük TLS kaydına böler (**SNI-Aware TLS Record Split**).
+   - Discord'un açılış güncelleyicisinin (TLS 1.2) şifresiz sertifika engeline takılmaması için güncelleme ve paket indirme isteklerini yerel **HTTP → TLS 1.3 köprüsü** üzerinden güvenli şekilde yönlendirir.
 3. Diğer tüm web sitelerini ve bağlantıları herhangi bir müdahale yapmadan doğrudan iletir.
 
 ---
@@ -21,11 +22,12 @@ Bazı internet servis sağlayıcıları (ISS), belirli alan adlarına erişimi D
 | Alan | Etki | Açıklama |
 |---|---|---|
 | **Windows Proxy Ayarı** | Geçici olarak açılır | DCBypass çalışırken `HKCU\...\Internet Settings` altındaki sistem proxy'si yerel boş porta (`127.0.0.1:<port>`) ayarlanır. Uygulamadan **Çıkış** yapıldığında veya bilgisayar kapanırken **otomatik olarak eski haline döndürülür**. |
+| **Discord Güncelleme Ayarı** | Geçici olarak güncellenir | DCBypass çalışırken Discord güncelleyicisinin TLS 1.3 köprüsünü kullanabilmesi için `%APPDATA%\discord\settings.json` içine geçici olarak `NEW_UPDATE_ENDPOINT` eklenir; **Çıkış** yapıldığında veya durdurulduğunda otomatik olarak geri alınır. |
 | **İnternet Hızı ve Ping** | Etkilemez | Trafiğiniz başka bir ülke veya VPN sunucusundan dolaşmaz; doğrudan hedef sunucuya gider. |
 | **Oyunlar** | Etkilemez | Çevrimiçi oyunlar Windows HTTP proxy ayarını kullanmaz; doğrudan normal internet bağlantınızdan çalışır. |
 | **Diğer Web Siteleri** | Değiştirilmez | Tanımlı alan adları dışındaki hiçbir siteye DPI bölme veya DoH uygulanmaz; normal DNS ve standart bağlantı kullanılır. |
 | **Windows Defender / Güvenlik** | Sürücü kurmaz | Çekirdek sürücüsü (`WinDivert` vb.) içermez, yönetici izni gerektirmez ve sistem dosyalarını değiştirmez. |
-| **Gizlilik ve Veri** | Sıfır telemetri | Uygulama tamamen yerel çalışır; herhangi bir sunucuya kullanıcı verisi, log veya istatistik göndermez. |
+| **Gizlilik ve Veri** | Sıfır telemetri | Uygulama tamamen yerel çalışır; herhangi bir sunucuya kullanıcı verisi, log veya istatistik göndermez. Hata ayıklama kayıtları yalnızca kendi bilgisayarınızda `%TEMP%\DCBypass.log` dosyasında tutulur. |
 
 ---
 
@@ -50,7 +52,8 @@ Bazı internet servis sağlayıcıları (ISS), belirli alan adlarına erişimi D
 
 - **Proxy'yi Durdur / Başlat:** Sistem proxy'sini ve yerel sunucuyu tek tıkla duraklatır veya yeniden açar (simgeye çift tıklayarak da aynı işlem yapılabilir).
 - **Discord'u Başlat / Kapat:** Discord'un açık olup olmadığını algılar ve duruma göre başlatır veya kapatır.
-- **Çıkış:** Proxy ayarını eski haline getirir ve uygulamayı tamamen kapatır.
+- **Logları Aç:** Yerel `%TEMP%\DCBypass.log` dosyasını açarak DoH, TLS bölme ve bağlantı kayıtlarını incelemenizi sağlar.
+- **Çıkış:** Proxy ve güncelleme ayarlarını eski haline getirir ve uygulamayı tamamen kapatır.
 
 ---
 
